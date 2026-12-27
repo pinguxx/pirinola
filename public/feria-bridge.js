@@ -19,7 +19,17 @@
   const passId = urlParams.get('pass') || '';
   const playerName = urlParams.get('player') || urlParams.get('name') || urlParams.get('nickname') || urlParams.get('nick') || '';
   const playerAvatar = urlParams.get('avatar') || '🤼';
-  const hubUrl = urlParams.get('hub') || DEFAULT_HUB_URL;
+  const rawHubUrl = urlParams.get('hub') || '';
+  const hubUrl = (function(raw) {
+    if (!raw) return DEFAULT_HUB_URL;
+    try {
+      const parsed = new URL(raw, window.location.origin);
+      if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+        return parsed.href;
+      }
+    } catch (_) {}
+    return DEFAULT_HUB_URL;
+  })(rawHubUrl);
   const isFromFeria = Boolean(
     urlParams.get('hub') || 
     urlParams.get('pass') || 
@@ -158,8 +168,12 @@
       @media (max-width: 640px) {
         .feria-bridge-btn {
           padding: 4px 9px;
+          min-height: 32px;
           font-size: 11px;
           gap: 4px;
+        }
+        .feria-bridge-in-header {
+          margin-right: 2px;
         }
         .feria-bridge-floating {
           bottom: 12px;
@@ -192,7 +206,7 @@
         link.innerHTML = `
           <span class="feria-bridge-icon" aria-hidden="true">🎪</span>
           <span class="feria-bridge-label">Volver a la Feria</span>
-          ${playerName ? `<span class="feria-bridge-player-pill">${playerAvatar} ${escapeHtml(playerName)}</span>` : ''}
+          ${playerName ? `<span class="feria-bridge-player-pill">${escapeHtml(playerAvatar)} ${escapeHtml(playerName)}</span>` : ''}
         `;
       } else {
         link.title = 'Explorar la colección completa de Juegos Tradicionales Mexicanos en La Feria';

@@ -118,7 +118,8 @@ mod tests {
     use axum::http::{Request, StatusCode};
     use futures_util::{SinkExt, StreamExt};
     use serde_json::{json, Value};
-    use tokio_tungstenite::{connect_async, tungstenite::protocol::Message as WsMsg};
+    use tokio_tungstenite::connect_async;
+    use tokio_tungstenite::tungstenite::protocol::Message as WsMsg;
     use tower::ServiceExt;
 
     #[tokio::test]

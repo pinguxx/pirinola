@@ -596,8 +596,8 @@ function renderLobby(room) {
         ? 'Jugador'
         : 'Player';
       return `
-        <div class="lobby-player-item" style="border-color: ${p.color}">
-          <div class="lp-avatar" style="background: ${p.color}">${p.avatar}</div>
+        <div class="lobby-player-item" style="border-color: ${escapeHtml(p.color)}">
+          <div class="lp-avatar" style="background: ${escapeHtml(p.color)}">${escapeHtml(p.avatar)}</div>
           <div class="lp-info">
             <div class="lp-name">${escapeHtml(p.name)}</div>
             <div class="lp-role">${role} • 🪙 ${p.coins}</div>
@@ -662,10 +662,10 @@ function renderGameArena(room) {
       }
 
       return `
-        <div id="seat-${p.id}" class="${classes.join(' ')}" style="border-color: ${
-        isTurn ? 'var(--accent-gold)' : p.color
+        <div id="seat-${escapeHtml(p.id)}" class="${classes.join(' ')}" style="border-color: ${
+        isTurn ? 'var(--accent-gold)' : escapeHtml(p.color)
       }">
-          <div class="seat-avatar" style="background: ${p.color}">${p.avatar}</div>
+          <div class="seat-avatar" style="background: ${escapeHtml(p.color)}">${escapeHtml(p.avatar)}</div>
           <div class="seat-meta">
             <span class="seat-name">${escapeHtml(p.name)}</span>
             <span class="seat-coins">🪙 ${p.coins} ${statusTag}</span>
@@ -1201,7 +1201,7 @@ function showVictoryModal(room) {
     .map(
       (p, i) => `
       <div class="podium-box rank-${p.rank}">
-        <div style="font-size:1.5rem">${medals[i] || '🏅'} ${p.avatar}</div>
+        <div style="font-size:1.5rem">${medals[i] || '🏅'} ${escapeHtml(p.avatar)}</div>
         <div style="font-weight:900; margin-top:3px">${escapeHtml(p.player_name)}</div>
         <div style="color:var(--accent-gold); font-weight:800">🪙 ${p.coins}</div>
         <div style="font-size:0.72rem; color:var(--text-muted)">👑 ${p.toma_todo_count} Toma Todo</div>
@@ -1214,13 +1214,13 @@ function showVictoryModal(room) {
     .map(
       (a) => `
       <div class="award-item">
-        <div style="font-weight:900; color:var(--accent-gold)">${a.badge} ${
+        <div style="font-weight:900; color:var(--accent-gold)">${escapeHtml(a.badge)} ${escapeHtml(
         state.lang === 'es' ? a.title_es : a.title_en
-      }</div>
-        <div style="font-weight:800; margin:2px 0">${a.avatar} ${escapeHtml(a.player_name)}</div>
-        <div style="font-size:0.72rem; color:var(--text-muted)">${
+      )}</div>
+        <div style="font-weight:800; margin:2px 0">${escapeHtml(a.avatar)} ${escapeHtml(a.player_name)}</div>
+        <div style="font-size:0.72rem; color:var(--text-muted)">${escapeHtml(
           state.lang === 'es' ? a.detail_es : a.detail_en
-        }</div>
+        )}</div>
       </div>
     `
     )
@@ -1320,7 +1320,7 @@ function renderHistoryModal(history) {
     .map(
       (h) => `
       <div class="history-row">
-        <strong>${h.avatar} ${escapeHtml(
+        <strong>${escapeHtml(h.avatar)} ${escapeHtml(
         state.lang === 'es' ? h.summary_es : h.summary_en
       )}</strong>
       </div>
@@ -1334,7 +1334,8 @@ function escapeHtml(str) {
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
 }
 
 // ============================================================================

@@ -103,6 +103,22 @@ button {
   font-family: inherit;
 }
 
+:focus-visible {
+  outline: 2px solid var(--accent-gold);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
 .hidden {
   display: none !important;
 }
@@ -1580,7 +1596,9 @@ button {
 @media (max-width: 768px) {
   .top-header {
     padding: 5px 8px;
-    gap: 6px;
+    gap: 5px;
+    flex-wrap: wrap;
+    justify-content: space-between;
   }
   .brand-wrap {
     gap: 5px;
@@ -1601,11 +1619,15 @@ button {
   }
   .header-actions {
     gap: 4px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    max-width: 100%;
   }
   .icon-btn {
-    padding: 4px 6px;
-    min-height: 30px;
-    font-size: 0.78rem;
+    padding: 4px 7px;
+    min-width: 32px;
+    min-height: 32px;
+    font-size: 0.8rem;
     border-radius: 8px;
   }
 
@@ -1624,6 +1646,11 @@ button {
     border-radius: 14px;
     min-width: 0;
     max-width: 100%;
+  }
+
+  .form-group input[type="text"],
+  .form-group select {
+    font-size: 16px;
   }
 
   /* Clean wrapped grid pickers on mobile so all 10 avatars & 11 colors fit inside card */
@@ -1726,6 +1753,7 @@ button {
   }
   .nudge-btn {
     padding: 5px 12px;
+    min-height: 32px;
     font-size: 0.76rem;
     border-radius: 999px;
   }
