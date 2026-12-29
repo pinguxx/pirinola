@@ -407,10 +407,33 @@ function connectWebSocket() {
 
     // If user refreshed while in a room (or had an active session), auto-rejoin seamlessly
     const params = new URLSearchParams(window.location.search);
-    const urlRoom = params.get('room');
+    const urlRoom = (params.get('room') || '').trim().toUpperCase();
+    const urlPlayer = (params.get('player') || params.get('name') || '').trim();
+    const urlAvatar = (params.get('avatar') || '').trim();
+    const urlAuto = params.get('auto') === '1';
 
-    if (state.roomCode && state.playerId) {
-      if (!urlRoom || urlRoom.toUpperCase() === state.roomCode.toUpperCase()) {
+    if (urlPlayer) {
+      state.playerName = urlPlayer;
+      const nameInput = document.getElementById('input-player-name');
+      if (nameInput) nameInput.value = urlPlayer;
+    }
+    if (urlAvatar) {
+      state.selectedAvatar = urlAvatar;
+    }
+
+    if (urlRoom && urlAuto && (!state.roomCode || urlRoom !== state.roomCode.toUpperCase())) {
+      ws.send(
+        JSON.stringify({
+          type: 'join_room',
+          roomCode: urlRoom,
+          playerName: urlPlayer || state.playerName || 'Jugador',
+          avatar: state.selectedAvatar,
+          color: state.selectedColor,
+          createIfMissing: true
+        })
+      );
+    } else if (state.roomCode && state.playerId) {
+      if (!urlRoom || urlRoom === state.roomCode.toUpperCase()) {
         state.autoRejoining = true;
         ws.send(
           JSON.stringify({
@@ -419,7 +442,8 @@ function connectWebSocket() {
             playerName: state.playerName || 'Jugador',
             avatar: state.selectedAvatar,
             color: state.selectedColor,
-            playerId: state.playerId
+            playerId: state.playerId,
+            createIfMissing: urlAuto
           })
         );
       }

@@ -116,6 +116,8 @@ pub enum ClientMessage {
         color: Option<String>,
         #[serde(rename = "playerId")]
         player_id: Option<String>,
+        #[serde(rename = "createIfMissing", default)]
+        create_if_missing: bool,
     },
     #[serde(rename = "update_profile")]
     UpdateProfile {
@@ -389,12 +391,65 @@ pub async fn handle_ws_connection(socket: WebSocket, state: AppState) {
                 avatar,
                 color,
                 player_id: resume_id,
+                create_if_missing,
             } => {
                 let code = room_code.trim().to_uppercase();
                 let broadcast_state: Option<Value>;
 
                 {
                     let mut rooms_guard = state.rooms.write().await;
+                    if !rooms_guard.contains_key(&code)
+                        && create_if_missing
+                        && (4..=12).contains(&code.len())
+                        && code.chars().all(|c| c.is_ascii_alphanumeric())
+                    {
+                        if rooms_guard.len() >= MAX_ACTIVE_ROOMS {
+                            let now = current_epoch_secs();
+                            rooms_guard
+                                .retain(|_, r| now.saturating_sub(r.last_activity_secs) < 1800);
+                            if rooms_guard.len() >= MAX_ACTIVE_ROOMS {
+                                send_direct(
+                                    &tx,
+                                    &json!({
+                                        "type": "error",
+                                        "message": "El servidor está en su capacidad máxima de salas. Intenta más tarde."
+                                    }),
+                                );
+                                continue;
+                            }
+                        }
+                        let clean_name = sanitize_name(&player_name, "Jugador 1");
+                        let clean_avatar = sanitize_avatar(avatar, PLAYER_AVATARS[0]);
+                        let clean_color = sanitize_color(color, PLAYER_COLORS[0]);
+                        let player_id = format!("p_{:08x}", rand::random::<u32>());
+                        let mut room = Room::new(
+                            code.clone(),
+                            player_id.clone(),
+                            clean_name,
+                            clean_avatar,
+                            clean_color,
+                            GameSettings::default().sanitized(),
+                        );
+                        room.players[0].conn_id = conn_id.clone();
+                        let serialized = room.serialize_state();
+                        rooms_guard.insert(code.clone(), room);
+                        let mut sockets_guard = state.sockets.write().await;
+                        sockets_guard
+                            .entry(code.clone())
+                            .or_default()
+                            .insert(conn_id.clone(), tx.clone());
+                        current_room_code = Some(code.clone());
+                        current_player_id = Some(player_id.clone());
+                        send_direct(
+                            &tx,
+                            &json!({
+                                "type": "room_joined",
+                                "playerId": player_id,
+                                "room": serialized
+                            }),
+                        );
+                        continue;
+                    }
                     let Some(room) = rooms_guard.get_mut(&code) else {
                         send_direct(
                             &tx,
